@@ -1,0 +1,43 @@
+
+services:
+  # Development overrides
+  lighter-service:
+    volumes:
+      - ./exchanges/lighter-service:/app
+      - lighter-dev-venv:/app/venv
+    environment:
+      - LOG_LEVEL=DEBUG
+    command: >
+      sh -c "pip install -r requirements.txt && python main.py"
+
+  # mexc-service:
+  #   volumes:
+  #     - ./exchanges/mexc-service:/app
+  #   environment:
+  #     - LOG_LEVEL=DEBUG
+  #   command: >
+  #     sh -c "pip install -r requirements.txt && python mexc_service.py"
+
+  strategy-runner:
+    volumes:
+      - ./strategies/strategy-runner:/app
+      - strategy-node-modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    entrypoint: ["sh", "scripts/docker-entrypoint.sh"]
+
+  frontend-api:
+    volumes:
+      - ./frontend-api:/app
+      - frontend-node-modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    command: >
+      sh -c "npm install && npm run dev:original"
+
+volumes:
+  lighter-dev-venv:
+  strategy-node-modules:
+  frontend-node-modules:

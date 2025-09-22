@@ -1,0 +1,79 @@
+/Users/ashneg/personalProjects/fidi/fidiVaults/strategies/single-strategy-runner/src/services/lighter-service/venv/lib/python3.9/site-packages/urllib3/__init__.py:34: NotOpenSSLWarning: urllib3 v2.0 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+DEBUG:asyncio:Using selector: KqueueSelector
+[2025-07-19 10:32:20] INFO:lighter-service: ============================================================
+INFO:lighter-service:============================================================
+[2025-07-19 10:32:20] INFO:lighter-service: LIGHTER-SERVICE INITIALIZATION
+INFO:lighter-service:LIGHTER-SERVICE INITIALIZATION
+[2025-07-19 10:32:20] INFO:lighter-service: ============================================================
+INFO:lighter-service:============================================================
+[2025-07-19 10:32:20] INFO:lighter-service: Base Url: https://mainnet.zklighter.elliot.ai 
+INFO:lighter-service:Base Url: https://mainnet.zklighter.elliot.ai 
+[2025-07-19 10:32:20] INFO:lighter-service: Api Key Set: True  SET
+INFO:lighter-service:Api Key Set: True  SET
+[2025-07-19 10:32:20] INFO:lighter-service: Private Key Set: True  SET
+INFO:lighter-service:Private Key Set: True  SET
+[2025-07-19 10:32:20] INFO:lighter-service: Account Index: 19318 
+INFO:lighter-service:Account Index: 19318 
+[2025-07-19 10:32:20] INFO:lighter-service: Api Key Index: 2 
+INFO:lighter-service:Api Key Index: 2 
+[2025-07-19 10:32:20] INFO:lighter-service: Port: 3002 
+INFO:lighter-service:Port: 3002 
+[2025-07-19 10:32:20] INFO:lighter-service: Log Level: INFO 
+INFO:lighter-service:Log Level: INFO 
+[2025-07-19 10:32:20] INFO:lighter-service: Log To File: True  SET
+INFO:lighter-service:Log To File: True  SET
+[2025-07-19 10:32:20] INFO:lighter-service: ============================================================
+INFO:lighter-service:============================================================
+[2025-07-19 10:32:20] INFO:lighter-service: Initializing API client...
+INFO:lighter-service:Initializing API client...
+[2025-07-19 10:32:21] INFO:lighter-service:  API client initialized successfully - 46 markets available
+INFO:lighter-service: API client initialized successfully - 46 markets available
+[2025-07-19 10:32:21] INFO:lighter-service:  Attempting signer client with API key index: 2
+INFO:lighter-service: Attempting signer client with API key index: 2
+DEBUG:root:Detected ARM architecture on macOS.
+[2025-07-19 10:32:21] INFO:lighter-service:  Signer client initialized successfully with API key index: 2
+INFO:lighter-service: Signer client initialized successfully with API key index: 2
+[2025-07-19 10:32:21] INFO:lighter-service:  SERVICE READY FOR REAL ORDERS
+INFO:lighter-service: SERVICE READY FOR REAL ORDERS
+[2025-07-19 10:32:21] INFO:lighter-service:  Service started successfully on http://127.0.0.1:3002
+INFO:lighter-service: Service started successfully on http://127.0.0.1:3002
+[2025-07-19 10:32:28] INFO:lighter-service:  GET /health - 200 - 0.000s
+INFO:lighter-service: GET /health - 200 - 0.000s
+INFO:aiohttp.access:127.0.0.1 [19/Jul/2025:10:32:28 +0530] "GET /health HTTP/1.1" 200 429 "-" "curl/8.6.0"
+[2025-07-19 10:32:41] INFO:lighter-service:  ORDER REQUEST RECEIVED
+INFO:lighter-service: ORDER REQUEST RECEIVED
+[2025-07-19 10:32:41] INFO:lighter-service: ----------------------------------------
+INFO:lighter-service:----------------------------------------
+[2025-07-19 10:32:41] INFO:lighter-service:  Order Details: SOL | 0.1 | sell
+INFO:lighter-service: Order Details: SOL | 0.1 | sell
+[2025-07-19 10:32:41] INFO:lighter-service:  Creating sell order: 0.1 SOL
+INFO:lighter-service: Creating sell order: 0.1 SOL
+[2025-07-19 10:32:42] INFO:lighter-service:  Executing order details:
+INFO:lighter-service: Executing order details:
+[2025-07-19 10:32:42] INFO:lighter-service:    Market ID: 2
+INFO:lighter-service:   Market ID: 2
+[2025-07-19 10:32:42] INFO:lighter-service:    Client Order Index: 554705818
+INFO:lighter-service:   Client Order Index: 554705818
+[2025-07-19 10:32:42] INFO:lighter-service:    Base Amount: 100
+INFO:lighter-service:   Base Amount: 100
+[2025-07-19 10:32:42] INFO:lighter-service:    Price: 148500
+INFO:lighter-service:   Price: 148500
+[2025-07-19 10:32:42] INFO:lighter-service:    Is Ask: True
+INFO:lighter-service:   Is Ask: True
+DEBUG:root:Create Order Tx Info: {"AccountIndex":19318,"ApiKeyIndex":2,"MarketIndex":2,"ClientOrderIndex":554705818,"BaseAmount":100,"Price":148500,"IsAsk":1,"Type":1,"TimeInForce":0,"ReduceOnly":0,"TriggerPrice":0,"OrderExpiry":0,"ExpiredAt":1752901961587,"Nonce":3,"Sig":"RwfSCUfAi56CcEfTHqCoahacWmQaVFUxVNwwsvBGYxkbkaleTr3AcGLApTDH5hx55cNAFOYeIOw4SA0eZsm2KWNDROY1jYdDe71nJolV6Ac="}
+DEBUG:root:Create Order Send Tx Response: code=200 message='{"ratelimit": "didn\'t use volume quota"}' tx_hash='8e6ca6a1623c8fd110d5b9feb6ac71cc5785d511e2104fbaec109f6ebc2154625fdae05a0978b028' additional_properties={'predicted_execution_time_ms': 1752901364151}
+[2025-07-19 10:32:43] INFO:lighter-service:  Real order executed successfully: 2_554705818
+INFO:lighter-service: Real order executed successfully: 2_554705818
+[2025-07-19 10:32:43] INFO:lighter-service:  Position updated: SOL {'size': 0.1, 'side': 'short'}
+INFO:lighter-service: Position updated: SOL {'size': 0.1, 'side': 'short'}
+[2025-07-19 10:32:43] INFO:lighter-service:  Order processed successfully
+INFO:lighter-service: Order processed successfully
+[2025-07-19 10:32:43] INFO:lighter-service:  POST /order - 200 - 2.003s
+INFO:lighter-service: POST /order - 200 - 2.003s
+INFO:aiohttp.access:127.0.0.1 [19/Jul/2025:10:32:41 +0530] "POST /order HTTP/1.1" 200 1092 "-" "curl/8.6.0"
+[2025-07-19 10:32:48] INFO:lighter-service:  Retrieved 1 positions
+INFO:lighter-service: Retrieved 1 positions
+[2025-07-19 10:32:48] INFO:lighter-service:  GET /positions - 200 - 0.000s
+INFO:lighter-service: GET /positions - 200 - 0.000s
+INFO:aiohttp.access:127.0.0.1 [19/Jul/2025:10:32:48 +0530] "GET /positions HTTP/1.1" 200 292 "-" "curl/8.6.0"

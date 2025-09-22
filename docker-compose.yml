@@ -1,0 +1,202 @@
+
+services:
+  # Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: fidi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fidi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fidi_trades}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - fidi-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fidi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Exchange Services
+  lighter-service:
+    build:
+      context: ./exchanges/lighter-service
+      dockerfile: Dockerfile
+    container_name: fidi-lighter-service
+    ports:
+      - "3002:3002"
+    environment:
+      - LIGHTER_API_URL=${LIGHTER_API_URL}
+      - LIGHTER_API_KEY=${LIGHTER_API_KEY}
+      - LIGHTER_PRIVATE_KEY=${LIGHTER_PRIVATE_KEY}
+      - LIGHTER_ACCOUNT_INDEX=${LIGHTER_ACCOUNT_INDEX}
+      - LIGHTER_API_KEY_INDEX=${LIGHTER_API_KEY_INDEX}
+      - LIGHTER_PORT=3002
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LOG_TO_FILE=true
+    volumes:
+      - lighter-logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - fidi-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # mexc-service:
+  #   build:
+  #     context: ./exchanges/mexc-service
+  #     dockerfile: Dockerfile
+  #   container_name: fidi-mexc-service
+  #   ports:
+  #     - "3004:3004"
+  #   environment:
+  #     - MEXC_API_URL=${MEXC_API_URL}
+  #     - MEXC_TOKEN=${MEXC_TOKEN}
+  #     - MEXC_SERVICE_PORT=3004
+  #     - LOG_LEVEL=${LOG_LEVEL:-INFO}
+  #   volumes:
+  #     - mexc-logs:/app/logs
+  #   restart: unless-stopped
+  #   networks:
+  #     - fidi-network
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:3004/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 40s
+
+  # Strategy Service
+  strategy-runner:
+    build:
+      context: ./strategies/strategy-runner
+      dockerfile: Dockerfile
+    container_name: fidi-strategy-runner
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - STRATEGY_RUNNER_PORT=3000
+      - MAX_WORKERS=${MAX_WORKERS:-10}
+      - LIGHTER_SERVICE_URL=http://lighter-service:3002
+      # - MEXC_SERVICE_URL=http://mexc-service:3004  # Disabled for now
+      - SOLANA_RPC_URL=${SOLANA_RPC_URL}
+      - METEORA_PRIVATE_KEY=${METEORA_PRIVATE_KEY}
+      - JUPITER_PRIVATE_KEY=${JUPITER_PRIVATE_KEY}
+      - JUPITER_SLIPPAGE_BPS=${JUPITER_SLIPPAGE_BPS:-100}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-fidi}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-fidi_trades}
+      - MIN_SOL_RESERVE=${MIN_SOL_RESERVE:-0.2}
+      # REDIS_URL disabled - Redis pub/sub not in use
+      # - REDIS_URL=redis://host.docker.internal:6379
+    volumes:
+      - strategy-logs:/app/logs
+      - strategy-data:/app/data
+    restart: unless-stopped
+    networks:
+      - fidi-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      lighter-service:
+        condition: service_healthy
+      # mexc-service:
+      #   condition: service_healthy  # Disabled for now
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ===== GO MARKET MAKER SERVICE (DISABLED) =====
+  # This service provides high-performance market making capabilities
+  # Currently disabled as market making is handled by Python Lighter service
+  # To re-enable: 
+  # 1. Uncomment this service block
+  # 2. Uncomment Redis code in StrategyRunnerService.js
+  # 3. Ensure Redis is running on host machine
+  # 
+  # market-maker-go:
+  #   build:
+  #     context: ./strategies/lighter-market-maker-go
+  #     dockerfile: Dockerfile
+  #   container_name: fidi-market-maker-go
+  #   ports:
+  #     - "3004:3004"
+  #     - "9090:9090"  # Prometheus metrics
+  #   environment:
+  #     - LMM_REDIS_URL=redis://host.docker.internal:6379
+  #     - LMM_PYTHON_BASE_URL=http://lighter-service:3002
+  #     - LIGHTER_SERVICE_URL=http://lighter-service:3002
+  #     - REDIS_URL=redis://host.docker.internal:6379
+  #     - LOG_LEVEL=${LOG_LEVEL:-info}
+  #   volumes:
+  #     - market-maker-logs:/app/logs
+  #   restart: unless-stopped
+  #   networks:
+  #     - fidi-network
+  #   depends_on:
+  #     lighter-service:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3004/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 40s
+  # ===============================================
+
+  # Frontend API
+  frontend-api:
+    build:
+      context: ./frontend-api
+      dockerfile: Dockerfile
+    container_name: fidi-frontend-api
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - STRATEGY_SERVICE_URL=http://strategy-runner:3000
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
+    volumes:
+      - frontend-logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - fidi-network
+    depends_on:
+      strategy-runner:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  fidi-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  lighter-logs:
+  # mexc-logs:  # Disabled for now
+  strategy-logs:
+  frontend-logs:
+  strategy-data:
+  # market-maker-logs:  # Disabled with Go service

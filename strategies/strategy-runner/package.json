@@ -1,0 +1,36 @@
+{
+  "name": "strategy-runner",
+  "version": "2.0.0",
+  "description": "Multi-strategy trading platform with worker management for Fidi Finance",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node src/test/runner.js",
+    "test:worker": "node src/testStrategyWorker.js",
+    "test:components": "node src/testStrategyWorker.js --components-only"
+  },
+  "dependencies": {
+    "@meteora-ag/dlmm": "^1.0.0",
+    "@solana/spl-token": "^0.3.9",
+    "@solana/web3.js": "^1.87.6",
+    "bn.js": "^5.2.1",
+    "bs58": "^5.0.0",
+    "ccxt": "^4.0.0",
+    "cluster": "^0.7.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "lodash": "^4.17.21",
+    "node-fetch": "^3.3.2",
+    "pg": "^8.11.3",
+    "redis": "^5.6.0",
+    "technicalindicators": "^3.1.0",
+    "uuid": "^9.0.1",
+    "ws": "^8.14.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

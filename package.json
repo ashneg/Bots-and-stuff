@@ -1,0 +1,42 @@
+{
+  "name": "fidi-finance",
+  "version": "1.0.0",
+  "description": "Fidi Finance - Multi-Strategy Trading Platform",
+  "scripts": {
+    "start": "./start-all.sh",
+    "start:windows": "start-all.bat",
+    "start:docker": "docker-compose up -d",
+    "start:dev": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --quiet-pull",
+    "stop": "docker-compose down",
+    "restart": "docker-compose restart",
+    "logs": "docker-compose logs -f",
+    "logs:strategy": "docker-compose logs -f strategy-runner",
+    "logs:api": "docker-compose logs -f frontend-api",
+    "status": "docker-compose ps",
+    "health": "curl -s http://localhost:3000/health && curl -s http://localhost:3001/health",
+    "test": "cd strategies/strategy-runner && npm test",
+    "install:all": "cd strategies/strategy-runner && npm install && cd ../../frontend-api && npm install && echo 'All dependencies installed!'",
+    "clean": "docker-compose down -v --remove-orphans && docker system prune -f",
+    "build": "docker-compose build --no-cache"
+  },
+  "keywords": [
+    "trading",
+    "strategy",
+    "solana",
+    "defi",
+    "meteora",
+    "lighter",
+    "delta-neutral",
+    "market-making"
+  ],
+  "author": "Fidi Finance Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/fidiVaults.git"
+  }
+}
